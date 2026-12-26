@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#050b12" />
+  <meta name="description" content="Protocolo Espectro: shooter de laberinto en tercera persona. Devora núcleos, dispara a los Espectros, mejora tu arsenal y vuelve a empezar desde el nivel 1 si caes." />
+  <title>Protocolo Espectro — Shooter de laberinto 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307101a'/%3E%3Cpath d='M14 34a18 18 0 0 1 36 0v8l-7 7H21l-7-7z' fill='%232e8b69'/%3E%3Cpath d='M19 32h26l3 7H16z' fill='%23ffc247'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./screens.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-credit" viewBox="0 0 24 24"><path d="M12 2.5 20 8l-8 13.5L4 8z"/><path d="M4 8h16M9 8l3 13.5L15 8M9 8l3-5.5L15 8"/></symbol>
+      <symbol id="i-specter" viewBox="0 0 24 24"><path d="M5 19.5v-8a7 7 0 0 1 14 0v8l-2.2-1.6-2.2 1.6L12 18l-2.6 1.5-2.2-1.6z"/><circle cx="9.2" cy="11" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.8" cy="11" r="1.5" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="4.5" width="3.8" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="13.7" y="4.5" width="3.8" height="15" rx="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.2 8.6a5 5 0 0 1 0 6.8M18.8 6a8.5 8.5 0 0 1 0 12"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="m16.5 9 5 6M21.5 9l-5 6"/></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v5h-5"/></symbol>
+      <symbol id="i-fire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1 8L18.5 10h-6z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 20 6v6.2c0 4.6-3.2 7.6-8 9-4.8-1.4-8-4.4-8-9V6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-helmet" viewBox="0 0 24 24"><path d="M4.5 13.5a7.5 7.5 0 0 1 15 0v3.2l-2.6 2.6H7.1l-2.6-2.6z"/><path d="M6.7 12.4h10.6l1.1 2.7H5.6z" fill="currentColor" stroke="none"/><path d="M9 18.2h6"/></symbol>
+      <symbol id="i-core" viewBox="0 0 24 24"><path d="m12 2.6 7.2 5.1L16.6 17 12 21.4 7.4 17 4.8 7.7z"/><path d="m12 7.2 2.8 3.3-2.8 5.3-2.8-5.3z"/></symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/></symbol>
+      <symbol id="i-bullets" viewBox="0 0 24 24"><path d="M6 21V9.5C6 6.5 7.3 4.5 9 3c1.7 1.5 3 3.5 3 6.5V21z"/><path d="M9 21v-4M15 21V9.5c0-3 1.3-5 3-6.5 1.7 1.5 3 3.5 3 6.5V21z" transform="translate(-3 0)"/></symbol>
+      <symbol id="i-boot" viewBox="0 0 24 24"><path d="M6 3v9l3 2 2 5h8v-3l-4-2-2-5V3z"/><path d="M8.5 11.5 15 9"/></symbol>
+      <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4z"/><path d="M5 8h4M15 8h4"/></symbol>
+      <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.8 12 6l3-2.2M9 20.2 12 18l3 2.2"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Mundo 3D de Protocolo Espectro"></canvas>
+    <div id="fx-power" class="fx-layer"></div>
+    <div id="fx-damage" class="fx-layer"></div>
+    <div id="fx-low" class="fx-layer"></div>
+    <div class="fx-grid" aria-hidden="true"></div>
+    <div class="fx-scan" aria-hidden="true"></div>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hud is-hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-panel vitals">
+          <div class="vitals-head">
+            <div class="emblem"><svg><use href="#i-helmet"/></svg></div>
+            <div class="callsign-wrap">
+              <div class="callsign">VANGUARDIA <b>S-07</b></div>
+              <div class="callsign-sub">TRAJE MJOLNIR · MK VI</div>
+            </div>
+            <div class="credits" title="Créditos">
+              <svg><use href="#i-credit"/></svg>
+              <span id="hud-credits">0</span>
+            </div>
+          </div>
+          <div class="health-row">
+            <span class="hud-label">VIDA</span>
+            <div class="health-bar"><div id="hud-health-fill" class="health-fill"></div><div class="health-ticks"></div></div>
+            <span id="hud-health-num" class="health-num">100</span>
+          </div>
+        </div>
+
+        <div class="level-block">
+          <div class="sector-line">
+            <span class="sector-chip" id="hud-sector-chip">SECTOR 01</span>
+            <span class="sector-name" id="hud-sector-name">AURORA-7</span>
+            <span class="sector-diff" id="hud-difficulty">AMENAZA 1</span>
+          </div>
+          <div class="progress-line">
+            <span class="hud-label">NÚCLEOS</span>
+            <div class="progress-bar"><div id="hud-orbs-fill"></div></div>
+            <span class="progress-num" id="hud-orbs-num">0 / 0</span>
+          </div>
+          <div id="hud-objective" class="objective">
+            <span class="objective-dot"></span>
+            <span id="hud-objective-text">RECOLECTA LOS NÚCLEOS DE ENERGÍA</span>
+          </div>
+          <div id="hud-power" class="power-meter">
+            <span class="power-label"><svg><use href="#i-bolt"/></svg> SOBRECARGA</span>
+            <div class="power-track"><div id="hud-power-fill"></div></div>
+            <span id="hud-power-num" class="power-num">8.0s</span>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="hud-panel map-panel">
+            <div class="map-head"><span>RADAR</span><span id="hud-enemies">4 ESPECTROS</span></div>
+            <canvas id="minimap" width="352" height="352"></canvas>
+            <div class="map-corner tl"></div><div class="map-corner br"></div>
+          </div>
+          <div class="top-btns">
+            <button id="btn-mute-hud" class="icon-btn" title="Silenciar (M)" aria-label="Silenciar"><svg><use href="#i-sound"/></svg></button>
+            <button id="btn-pause" class="icon-btn" title="Pausa (Esc)" aria-label="Pausa"><svg><use href="#i-pause"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- retícula -->
+      <div id="crosshair" class="crosshair">
+        <i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i>
+        <i class="ch-dot"></i>
+      </div>
+      <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+      <div id="reload-wrap" class="reload-wrap"><div class="reload-ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/></svg></div><span id="reload-text">RECARGANDO</span></div>
+      <div id="power-banner" class="power-banner"><svg><use href="#i-bolt"/></svg><span>SOBRECARGA · ESPECTROS VULNERABLES</span></div>
+      <div id="interact-tip" class="interact-tip"></div>
+      <div id="toasts" class="toasts"></div>
+      <div id="dmg-layer" class="dmg-layer"></div>
+
+      <div class="hud-bottom">
+        <div class="hints">
+          <span><kbd>WASD</kbd> MOVER</span>
+          <span><kbd>RATÓN</kbd> APUNTAR</span>
+          <span><kbd>CLIC</kbd> DISPARAR</span>
+          <span><kbd>R</kbd> RECARGAR</span>
+          <span><kbd>SHIFT</kbd> IMPULSO</span>
+          <span><kbd>ESC</kbd> PAUSA</span>
+        </div>
+        <div class="hud-panel weapon-panel">
+          <div class="weapon-info">
+            <div class="weapon-name">RIFLE DE PULSO <b>MA5</b></div>
+            <div id="weapon-state" class="weapon-state"><i></i> LISTO</div>
+          </div>
+          <div class="ammo-block">
+            <span id="hud-ammo" class="ammo-mag">24</span>
+            <span class="ammo-sep">/</span>
+            <span id="hud-reserve" class="ammo-reserve">120</span>
+          </div>
+          <div class="ammo-bar"><div id="hud-ammo-fill"></div></div>
+          <div class="weapon-icon"><svg><use href="#i-bullets"/></svg></div>
+        </div>
+      </div>
+
+      <div id="mobile-controls" class="mobile-controls">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base"><div id="joystick-knob" class="joystick-knob"></div></div>
+          <span>MOVER</span>
+        </div>
+        <div class="look-hint" id="look-hint"><span>ARRASTRA AQUÍ PARA APUNTAR</span></div>
+        <div class="touch-buttons">
+          <button id="btn-touch-reload" class="touch-btn reload" aria-label="Recargar"><svg><use href="#i-reload"/></svg><span>RECARGAR</span></button>
+          <button id="btn-touch-fire" class="touch-btn fire" aria-label="Disparar"><svg><use href="#i-fire"/></svg><span>FUEGO</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CARGA ================= -->
+    <section id="screen-loading" class="screen screen-loading">
+      <div class="loading-box">
+        <div class="loader-mark"><svg><use href="#i-helmet"/></svg></div>
+        <div class="loading-title">PROTOCOLO ESPECTRO</div>
+        <div class="loader-bar"><i></i></div>
+        <div id="loading-text" class="loading-text">CALIBRANDO TRAJE...</div>
+      </div>
+    </section>
+
+    <!-- ================= INICIO ================= -->
+    <section id="screen-start" class="screen screen-start is-hidden">
+      <div class="landing-shade"></div>
+      <header class="landing-top">
+        <div class="brand">
+          <span class="brand-mark"><svg><use href="#i-helmet"/></svg></span>
+          <span class="brand-name">PROTOCOLO ESPECTRO</span>
+          <small>UNSC // SECTOR 07</small>
+        </div>
+        <div class="landing-top-actions">
+          <button id="btn-mute-menu" class="icon-btn ghost" title="Silenciar (M)" aria-label="Silenciar"><svg><use href="#i-sound"/></svg></button>
+          <button id="btn-help-top" class="text-btn">CÓMO JUGAR</button>
+        </div>
+      </header>
+
+      <div class="landing-content">
+        <div class="landing-copy">
+          <div class="eyebrow"><span class="pulse-dot"></span> OPERACIÓN LABERINTO <i></i> AÑO 2552</div>
+          <h1 class="hero-title">
+            <span class="hero-kicker">PROTOCOLO</span>
+            <strong>ESPECTRO</strong>
+          </h1>
+          <p class="hero-tagline">El laberinto se come.<br /><em>O te come a ti.</em></p>
+          <p class="hero-desc">Shooter táctico en tercera persona. Recorre laberintos de neón, devora cada núcleo de energía y planta cara a los Espectros con tu rifle de pulso. Sube sector a sector, compra mejoras entre niveles y, si caes, vuelve a empezar desde el nivel 1 más fuerte que antes.</p>
+          <div class="landing-actions">
+            <button id="btn-start" class="btn btn-primary">
+              <span class="btn-icon"><svg><use href="#i-play"/></svg></span>
+              <span class="btn-copy"><b id="btn-start-label">DESPLEGAR</b><small id="btn-start-sub">SECTOR 01 · AURORA-7</small></span>
+              <svg class="btn-arrow"><use href="#i-arrow"/></svg>
+            </button>
+            <button id="btn-how" class="btn btn-ghost"><span>CÓMO JUGAR</span></button>
+          </div>
+          <div class="landing-stats">
+            <div class="stat"><span>MEJOR SECTOR</span><b id="stat-best">01</b></div>
+            <div class="stat"><span>CRÉDITOS</span><b id="stat-credits">0</b></div>
+            <div class="stat"><span>MEJORAS</span><b id="stat-upgrades">0</b></div>
+            <div class="stat"><span>ESPECTROS</span><b id="stat-kills">0</b></div>
+          </div>
+        </div>
+
+        <aside class="landing-aside">
+          <div class="hud-panel tip-card">
+            <div class="tip-eyebrow"><span class="tip-dot"></span> TRANSMISIÓN // CONSEJO TÁCTICO</div>
+            <p id="tip-text">Los <b>núcleos de sobrecarga</b> vuelven azules y vulnerables a los Espectros. Absórbelos para sumar créditos y recuperar vida.</p>
+            <div class="tip-foot"><span>ARSENAL</span><span>3 MEJORAS ALEATORIAS AL SUPERAR CADA SECTOR</span></div>
+          </div>
+          <div class="sector-preview">
+            <span>PRÓXIMO DESPLIEGUE</span>
+            <b id="menu-sector-line">SECTOR 01 — AURORA-7</b>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="landing-foot">
+        <span class="foot-controls"><i class="mouse-ico"></i> WASD · RATÓN · CLIC IZQ. · R · SHIFT · ESC</span>
+        <span>v1.0 // BUILD 2552.07</span>
+      </footer>
+    </section>
+
+    <!-- ================= PAUSA ================= -->
+    <section id="screen-pause" class="screen screen-modal is-hidden">
+      <div class="modal-card pause-card">
+        <div class="modal-kicker">SISTEMA EN ESPERA</div>
+        <h2 class="modal-title">PAUSA</h2>
+        <p class="modal-sub">Tómate un respiro, Vanguardia. El laberinto te espera.</p>
+        <div class="pause-stats">
+          <div><span>SECTOR</span><b id="pause-sector">01</b></div>
+          <div><span>CRÉDITOS</span><b id="pause-credits">0</b></div>
+          <div><span>NÚCLEOS</span><b id="pause-orbs">0%</b></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary btn-wide"><span class="btn-icon"><svg><use href="#i-play"/></svg></span><span class="btn-copy"><b>REANUDAR</b><small>VOLVER AL COMBATE</small></span></button>
+          <button id="btn-help-pause" class="btn btn-ghost btn-wide"><span>CÓMO JUGAR</span></button>
+          <button id="btn-abandon" class="btn btn-text">ABANDONAR MISIÓN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MUERTE ================= -->
+    <section id="screen-death" class="screen screen-modal is-hidden">
+      <div class="modal-card death-card">
+        <div class="death-sigil"><svg><use href="#i-specter"/></svg></div>
+        <div class="modal-kicker danger">SEÑAL VITAL PERDIDA</div>
+        <h2 class="modal-title death-title">HAS CAÍDO</h2>
+        <p class="death-lead">Los Espectros han reclamado el <b id="death-sector">Sector 01</b>. Tu traje se reinicia en el <b>Sector 01</b>.</p>
+        <div class="death-keep">
+          <span class="keep-ico"><svg><use href="#i-shield"/></svg></span>
+          <p><b>Tus mejoras y créditos se conservan.</b><span>Vuelves al nivel 1 y subes de nuevo con todo lo que ya has comprado.</span></p>
+        </div>
+        <div class="result-grid death-grid">
+          <div><span>NÚCLEOS</span><b id="death-orbs">0</b></div>
+          <div><span>ESPECTROS</span><b id="death-kills">0</b></div>
+          <div><span>CRÉDITOS GANADOS</span><b id="death-credits">0</b></div>
+          <div><span>TIEMPO</span><b id="death-time">00:00</b></div>
+        </div>
+        <button id="btn-respawn" class="btn btn-primary btn-wide">
+          <span class="btn-icon"><svg><use href="#i-reload"/></svg></span>
+          <span class="btn-copy"><b>REAPARECER</b><small>NIVEL 01 · AURORA-7</small></span>
+          <svg class="btn-arrow"><use href="#i-arrow"/></svg>
+        </button>
+        <button id="btn-death-menu" class="btn btn-text">VOLVER AL MENÚ</button>
+      </div>
+    </section>
+
+    <!-- ================= ARSENAL / TIENDA ================= -->
+    <section id="screen-shop" class="screen screen-shop is-hidden">
+      <div class="shop-wrap">
+        <header class="shop-head">
+          <div class="shop-head-copy">
+            <div class="modal-kicker success"><span class="pulse-dot"></span> <span id="shop-kicker">SECTOR 01 DESPEJADO</span></div>
+            <h2 class="shop-title">ARSENAL</h2>
+            <p class="shop-sub" id="shop-sub">Elige mejoras con tus créditos. Las ofertas cambian en cada sector.</p>
+          </div>
+          <div class="shop-wallet">
+            <span>CRÉDITOS DISPONIBLES</span>
+            <b><svg><use href="#i-credit"/></svg><span id="shop-credits">0</span></b>
+          </div>
+        </header>
+
+        <div class="shop-summary" id="shop-summary"></div>
+        <div class="offers" id="shop-offers"></div>
+
+        <footer class="shop-foot">
+          <div class="shop-note">
+            <span class="note-ico">i</span>
+            <p>Las mejoras son permanentes. Si caes, <b>reapareces en el nivel 1</b> y vuelves a subir con tu arsenal intacto.</p>
+          </div>
+          <button id="btn-next-sector" class="btn btn-primary">
+            <span class="btn-icon"><svg><use href="#i-arrow"/></svg></span>
+            <span class="btn-copy"><b>SIGUIENTE SECTOR</b><small id="btn-next-sub">SECTOR 02 · VÓRTICE</small></span>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= AYUDA ================= -->
+    <section id="screen-help" class="screen screen-modal is-hidden">
+      <div class="modal-card help-card">
+        <button id="btn-help-close" class="icon-btn close" aria-label="Cerrar ayuda"><svg><use href="#i-close"/></svg></button>
+        <div class="modal-kicker">MANUAL DE CAMPO // S-07</div>
+        <h2 class="modal-title small">CÓMO JUGAR</h2>
+        <div class="help-grid">
+          <div class="help-col">
+            <h3><span>01</span> OBJETIVO</h3>
+            <ul class="help-list">
+              <li><b>Devora todos los núcleos dorados</b> del laberinto para abrir el portal de extracción en el centro.</li>
+              <li>Vuelve al <b>portal verde</b> para despejar el sector y acceder al Arsenal.</li>
+              <li>Los <b>núcleos grandes magenta</b> activan la Sobrecarga: los Espectros se vuelven azules, huyen y puedes absorberlos al tocarlos.</li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3><span>02</span> CONTROLES</h3>
+            <div class="keyrow"><kbd>W A S D</kbd><span>Moverse (relativo a la cámara)</span></div>
+            <div class="keyrow"><kbd>RATÓN</kbd><span>Girar cámara y apuntar</span></div>
+            <div class="keyrow"><kbd>CLIC IZQ.</kbd><span>Disparar (mantén pulsado)</span></div>
+            <div class="keyrow"><kbd>R</kbd><span>Recargar el rifle</span></div>
+            <div class="keyrow"><kbd>SHIFT</kbd><span>Impulso: correr más rápido</span></div>
+            <div class="keyrow"><kbd>ESC / P</kbd><span>Pausa · <kbd>M</kbd> silenciar</span></div>
+            <div class="keyrow touch-keyrow"><kbd>MÓVIL</kbd><span>Joystick izquierdo para moverte, arrastra a la derecha para apuntar y pulsa FUEGO.</span></div>
+          </div>
+          <div class="help-col">
+            <h3><span>03</span> SUPERVIVENCIA</h3>
+            <ul class="help-list">
+              <li>Los Espectros disparan plasma cuando te ven. <b>Muévete y usa las esquinas</b> para cubrirte.</li>
+              <li>Las cajas <b>azules</b> recargan munición; las <b>verdes</b> restauran vida. Los Espectros también sueltan recursos.</li>
+              <li>Al superar un sector, gasta créditos en <b>3 mejoras aleatorias</b>. Los precios suben con cada nivel de mejora.</li>
+              <li>Si tu vida llega a 0, <b>reapareces en el nivel 1</b>. Conservas créditos y mejoras para volver a subir.</li>
+            </ul>
+          </div>
+        </div>
+        <button id="btn-help-ok" class="btn btn-primary btn-wide"><span class="btn-copy"><b>ENTENDIDO</b><small>A LANZAR EL TRAJE</small></span></button>
+      </div>
+    </section>
+
+    <div id="screen-fader" class="screen-fader"></div>
+  </div>
+
+  <noscript>Necesitas activar JavaScript para jugar a Protocolo Espectro.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
